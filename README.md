@@ -22,7 +22,7 @@ class QuoteRequest(BaseModel):
 class QuoteResponse(BaseModel):
     annual_premium: float
 
-@rate_endpoint(path="/rate", name="Auto Rating", version="1.0.0")
+@rate_endpoint(path="/rate", name="Auto Rating")
 def rate(request: QuoteRequest) -> QuoteResponse:
     """Rate a motor risk."""
     if request.vehicle_value > 1_000_000:
@@ -52,6 +52,15 @@ For every rating model, the framework gives you a standardized app with:
 All of this lives in `rating_framework` and is controlled centrally by the
 platform team. Changing logging format, adding auth, etc. is a one-place change
 that every rating model inherits.
+
+## Versioning is a deployment concern
+
+A model author does **not** declare a version anywhere in code. Each rating
+model is one repository, so a commit *is* a model version. On deploy, that
+commit is served as a named container-app revision (named with its version),
+and the version appears in the revision's fully-qualified domain name. A
+running app therefore *is* a specific version and serves a single `/rate`
+endpoint — it never asserts its own version number.
 
 ## How a model is served
 

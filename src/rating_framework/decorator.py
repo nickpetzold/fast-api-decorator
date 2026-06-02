@@ -75,7 +75,6 @@ def rate_endpoint(
     *,
     path: str = "/rate",
     name: str | None = None,
-    version: str = "0.1.0",
     description: str | None = None,
     tags: list[str] | None = None,
 ) -> Callable[..., Any]:
@@ -83,7 +82,7 @@ def rate_endpoint(
 
     Usage::
 
-        @rate_endpoint(path="/rate", name="Auto Rating", version="1.0.0")
+        @rate_endpoint(path="/rate", name="Auto Rating")
         def rate(request: QuoteRequest) -> QuoteResponse:
             ...
 
@@ -91,9 +90,12 @@ def rate_endpoint(
         path: URL path the rating endpoint is served on. Defaults to ``/rate``.
         name: Human-friendly model name (used in docs/metadata). Defaults to the
             top-level package name of the decorated function.
-        version: Model version string. Surfaced in docs and the ``/info`` route.
         description: Short description. Defaults to the function's docstring.
         tags: Optional OpenAPI tags for the endpoint.
+
+    Note: a model's *version* is intentionally not declared here. A deployed
+    model is a specific container-app revision (named with its version), so the
+    running code never asserts its own version.
 
     The decorated function is returned unchanged so it remains directly callable.
     """
@@ -113,7 +115,6 @@ def rate_endpoint(
                 request_model=request_model,
                 response_model=response_model,
                 name=resolved_name,
-                version=version,
                 description=resolved_description,
                 tags=list(tags) if tags else [],
             )

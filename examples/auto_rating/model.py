@@ -52,7 +52,6 @@ def _age_loading(driver_age: int) -> float:
 @rate_endpoint(
     path="/rate",
     name="Auto Rating",
-    version="1.0.0",
     tags=["motor"],
 )
 def rate(request: QuoteRequest) -> QuoteResponse:

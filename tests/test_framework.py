@@ -150,7 +150,7 @@ def test_async_rate_function_is_supported():
 
 
 def test_health_and_info_routes():
-    @rate_endpoint(path="/rate", name="My Model", version="2.3.4", tags=["x"])
+    @rate_endpoint(path="/rate", name="My Model", tags=["x"])
     def rate(request: Req) -> Resp:
         return Resp(premium=request.amount)
 
@@ -158,25 +158,25 @@ def test_health_and_info_routes():
 
     health = client.get("/health")
     assert health.status_code == 200
-    assert health.json() == {"status": "ok", "model": "My Model", "version": "2.3.4"}
+    assert health.json() == {"status": "ok", "model": "My Model"}
 
     info = client.get("/info")
     assert info.status_code == 200
     body = info.json()
     assert body["name"] == "My Model"
-    assert body["version"] == "2.3.4"
     assert body["rate_path"] == "/rate"
     assert body["tags"] == ["x"]
+    # Version is deliberately not part of the model's reported metadata.
+    assert "version" not in body
 
 
 def test_openapi_uses_model_metadata():
-    @rate_endpoint(name="Auto", version="9.9.9")
+    @rate_endpoint(name="Auto")
     def rate(request: Req) -> Resp:
         return Resp(premium=request.amount)
 
     schema = _client().get("/openapi.json").json()
     assert schema["info"]["title"] == "Auto rating model"
-    assert schema["info"]["version"] == "9.9.9"
 
 
 # --- the bundled example -------------------------------------------------------

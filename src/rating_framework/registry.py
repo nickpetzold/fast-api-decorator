@@ -26,7 +26,6 @@ class RegisteredRateFunction:
     request_model: type[BaseModel]
     response_model: type[BaseModel]
     name: str
-    version: str
     description: str
     tags: list[str] = field(default_factory=list)
 

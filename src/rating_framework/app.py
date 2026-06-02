@@ -29,12 +29,10 @@ REQUEST_ID_HEADER = "x-request-id"
 class HealthResponse(BaseModel):
     status: str = "ok"
     model: str
-    version: str
 
 
 class ModelInfo(BaseModel):
     name: str
-    version: str
     description: str
     rate_path: str
     tags: list[str]
@@ -57,9 +55,10 @@ def create_app(rate_function: RegisteredRateFunction | None = None) -> FastAPI:
     configure_logging()
     rate_function = rate_function or registry.rate_function
 
+    # No `version` is set: a deployed model is a specific container-app revision
+    # (named with its version), so the running app does not assert its own.
     app = FastAPI(
         title=f"{rate_function.name} rating model",
-        version=rate_function.version,
         description=rate_function.description,
     )
 
@@ -69,9 +68,8 @@ def create_app(rate_function: RegisteredRateFunction | None = None) -> FastAPI:
     _add_rate_route(app, rate_function)
 
     logger.info(
-        "rating app created model=%r version=%s rate_path=%s",
+        "rating app created model=%r rate_path=%s",
         rate_function.name,
-        rate_function.version,
         rate_function.path,
     )
     return app
@@ -128,13 +126,12 @@ def _add_exception_handlers(app: FastAPI) -> None:
 def _add_system_routes(app: FastAPI, rate_function: RegisteredRateFunction) -> None:
     @app.get("/health", response_model=HealthResponse, tags=["system"])
     async def health() -> HealthResponse:
-        return HealthResponse(model=rate_function.name, version=rate_function.version)
+        return HealthResponse(model=rate_function.name)
 
     @app.get("/info", response_model=ModelInfo, tags=["system"])
     async def info() -> ModelInfo:
         return ModelInfo(
             name=rate_function.name,
-            version=rate_function.version,
             description=rate_function.description,
             rate_path=rate_function.path,
             tags=rate_function.tags,
